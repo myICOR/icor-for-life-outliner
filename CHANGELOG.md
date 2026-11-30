@@ -4,6 +4,11 @@ All notable changes to ICOR for Life - Outliner.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] - 2026-11-30
+
+### Changed
+- Licence: from this version on, PolyForm Shield 1.0.0, held by Paperless Movement, S.L. (source available: use it for anything, change it for your own use, no competing product or service). Earlier versions stay under the MIT License.
+
 ## [0.2.2] - 2026-11-23
 
 ### Changed
