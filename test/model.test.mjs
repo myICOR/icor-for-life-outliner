@@ -229,7 +229,7 @@ test('settings: the scheme dropdown, the read-only rows for the active scheme, t
   assert.deepEqual(groupsShown(false), SETTING_GROUPS.filter((g) => g !== 'Mouse'));
   assert.equal(DEFAULT_SETTINGS.scheme, 'tana');
   assert.equal(normaliseSettings({ scheme: 'heptabase' }).scheme, 'heptabase');
-  assert.equal(normaliseSettings({ scheme: 'workflowy' }).scheme, 'tana');
+  assert.equal(normaliseSettings({ scheme: 'no-such-scheme' }).scheme, 'tana');
   const keyCommands = ['indent', 'outdent', 'insert-above'];
   for (const mac of [true, false]) {
     for (const scheme of ['tana', 'heptabase', 'none']) {
