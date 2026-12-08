@@ -1,12 +1,16 @@
 # ICOR Outliner
 
+**Beta.** ICOR for Life 3.0 is in beta: it shows how the ICOR methodology works in Obsidian, and it will change as we learn. An update can bring breaking changes; before a breaking update touches your notes, ICOR for Life tells you what changes, makes a backup and waits for your OK.
+
+**Works best with the ICOR for Life folder.** ICOR Outliner is part of the ICOR for Life suite, and it is built for the free ICOR for Life folder: the scaffold with the folders, the schema, the templates and the AI instructions the plugins share. Get it at [myicor.com/obsidian](https://myicor.com/obsidian). In a vault without that folder, some features won't find what they expect, and things may not work as this README describes.
+
 **Move a thought without retyping it.**
 
 In plain Obsidian, indenting a bullet leaves its children behind. So you stop
 restructuring, and an outline you cannot restructure is an outline you stop
 improving. This makes a bullet move with everything under it.
 
-Part of the [ICOR for Life](https://myicor.com) suite.
+Part of the [ICOR for Life](https://myicor.com/obsidian) suite.
 
 ## What it is for
 
@@ -26,9 +30,12 @@ anything where the shape matters as much as the words.
 Enable it and start typing a list. Tab and Shift-Tab now take children with
 them. That is most of the value, and there is nothing to configure.
 
-When you want more, open the settings and pick a **keyboard scheme**: Tana or
-Heptabase, depending on which you already have in your fingers. If you prefer
-Obsidian's own hotkeys, pick none and bind what you like.
+When you want more, open the settings and pick a **shortcut set**: ICOR (like
+Tana) or like Heptabase, depending on which you already have in your fingers.
+If you prefer Obsidian's own hotkeys, pick None and bind what you like.
+
+Folding needs Obsidian's own Fold indent setting. While it is off, the
+settings page says so at the top, with a button that turns it on.
 
 ## What changes
 
@@ -46,22 +53,25 @@ Thirteen commands carry the same behaviour into the command palette and the
 mobile toolbar, so you can bind any of them yourself.
 
 **It changes how keys behave, not how lists look.** Bullets, indent guides and
-fold markers stay your theme's.
+fold chevrons stay your theme's. The one exception: a folded item's bullet is a
+quiet grey ring, so you can see it holds more without it shouting.
 
 ## Settings
 
-The keyboard scheme. Whether the cursor is kept in the content. Whether Tab
-moves the whole item, whether Enter knows about children, whether select-all
-climbs, whether Shift-Up and Shift-Down take whole items, and whether dragging
-is on. Each can be switched off on its own if it fights a habit you already
+**Start here**: whether Tab moves the whole item, whether Enter knows about
+children, whether select-all climbs, whether Shift-Up and Shift-Down take
+whole items, whether dragging is on, and whether the cursor is kept in the
+content. Each can be switched off on its own if it fights a habit you already
 have.
 
-One option writes a small marker into your file so that folded sections
-survive a reinstall or a move to another machine. It is off by default,
-because it is the only setting that changes your file at all.
+**Shortcuts**: the shortcut set, and a button that opens Obsidian's Hotkeys
+filtered to the Outliner, where any key can be changed. Under it, a table of
+every key the set binds, each as one key cap.
 
-The settings page also prints what the active scheme binds, so you can see
-every chord without hunting, and override any of them under Settings, Hotkeys.
+**Advanced**, folded: one option writes a small marker into your file so that
+folded sections survive a reinstall or a move to another machine. It is off by
+default, because it is the only setting that changes your file at all. And
+debug logging.
 
 ## What it touches
 
@@ -81,8 +91,8 @@ every chord without hunting, and override any of them under Settings, Hotkeys.
   list you did not touch.
 - **If you run another outliner plugin**, switch one of them off. Two plugins
   answering the same key press will disagree.
-- **A few chords belong to Obsidian first** and cannot be taken; the settings
-  page names them.
+- **A few keys belong to Obsidian first** and cannot be taken; the settings
+  page names them, with the free key that works now and a button to Hotkeys.
 - **Beta.** If something looks off, open an issue.
 
 ## Support
@@ -101,12 +111,12 @@ the problem on a clean install of the current release before reporting it.
 
 ## Part of the ICOR for Life suite
 
-ICOR Outliner is one of the plugins of ICOR for Life: your life and work in Obsidian as plain markdown, organised by ICOR (Input, Control, Output, Refine). Each plugin works on its own. Together they work best, because they share one structure for your notes, one look and one place for your AI.
+ICOR Outliner is one of the plugins of [ICOR for Life](https://myicor.com/obsidian): your life and work in Obsidian as plain markdown, organised by ICOR (Input, Control, Output, Refine). Each plugin works on its own. Together they work best, because they share one structure for your notes, one look and one place for your AI.
 
 - [ICOR Objects](https://github.com/myICOR/icor-for-life-objects): your notes as connected objects, each of the right type in its folder.
 - [ICOR Journal](https://github.com/myICOR/icor-for-life-journal): your journal entries as a calm journal you can browse.
 - [ICOR Planner](https://community.obsidian.md/plugins/icor-for-life-planner): your week on one board, with tasks, starred email and calendars.
-- [ICOR AI Chat](https://community.obsidian.md/plugins/icor-for-life-chat): a chat panel and bots that work from your vault.
+- [ICOR Agents](https://community.obsidian.md/plugins/icor-for-life-chat): a chat panel and bots that work from your vault.
 - [ICOR Connect](https://community.obsidian.md/plugins/icor-for-life-connect): your myICOR membership inside your vault.
 - [ICOR Canvases](https://community.obsidian.md/plugins/icor-for-life-canvases): ink, nested canvases, and where every note sits on them.
 - [ICOR Focus](https://community.obsidian.md/plugins/icor-for-life-focus): a map of where your attention goes.
@@ -117,7 +127,7 @@ ICOR Outliner is one of the plugins of ICOR for Life: your life and work in Obsi
 - [ICOR Terminal](https://community.obsidian.md/plugins/icor-for-life-terminal): a real terminal inside your vault.
 - [ICOR Interface](https://community.obsidian.md/plugins/icor-for-life-interface): the vault's look in one place, drawn by the INKLINE theme.
 
-They are made for the ICOR for Life vault, which sets up the folders, the note types and the AI they share. Get it, and learn the ICOR way, at [myicor.com](https://myicor.com).
+They are made for the ICOR for Life vault, which sets up the folders, the note types and the AI they share. Get it, and learn the ICOR way, at [myicor.com/obsidian](https://myicor.com/obsidian).
 
 ## Licence
 

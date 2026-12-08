@@ -9,8 +9,8 @@
  * under Settings, Hotkeys runs first and wins over the scheme; that is
  * the "change to your liking" path, and the settings page says so.
  *
- * The chord printer and the editing-key table below feed the read-only
- * rows of the settings page. */
+ * The chord printer and the editing-key table below feed the key table of
+ * the settings page. */
 import type { ActionId } from './actions';
 
 export type Modifier = 'Mod' | 'Ctrl' | 'Meta' | 'Alt' | 'Shift';
@@ -52,7 +52,7 @@ export interface ListedCommand {
   name: string;
 }
 
-/* Every command, in the order the settings page lists them. */
+/* Every command, in the order they are registered. */
 export const ALL_COMMANDS: readonly ListedCommand[] = [...COMMANDS, MOVE_TO_COMMAND];
 
 export function commandName(id: string): string {
@@ -87,7 +87,9 @@ export function describeHotkey(hotkey: Hotkey, mac: boolean): string {
    `mac: true` is a key that exists on macOS only; `mac: false` one that
    exists everywhere else. */
 export interface EditingKey {
-  keys: { hotkey: Hotkey; mac?: boolean }[];
+  /* `name` is what the key does, in the few words the settings page's key
+     table shows beside its key cap. */
+  keys: { hotkey: Hotkey; mac?: boolean; name: string }[];
   does: string;
   /* The name of the setting that switches this key. */
   setting: string;
@@ -96,16 +98,16 @@ export interface EditingKey {
 const chord = (modifiers: Modifier[], key: string): Hotkey => ({ modifiers, key });
 
 export const EDITING_KEYS: readonly EditingKey[] = [
-  { keys: [{ hotkey: chord([], 'Tab') }], does: 'Indents the item with everything under it.', setting: 'Tab moves the whole item' },
-  { keys: [{ hotkey: chord(['Shift'], 'Tab') }], does: 'Outdents the item with everything under it.', setting: 'Tab moves the whole item' },
-  { keys: [{ hotkey: chord([], 'Enter') }], does: 'Splits the item. At the end of an item with children the new item is the first child; an empty nested item is outdented instead of doubled.', setting: 'Enter knows about children' },
-  { keys: [{ hotkey: chord(['Mod', 'Shift'], 'Enter') }], does: 'Inserts an empty item above the current one.', setting: 'Enter knows about children' },
-  { keys: [{ hotkey: chord([], 'Backspace') }], does: 'At the content start, merges into the item above only when nothing is lost; otherwise the bullet stays.', setting: 'Keep the cursor in the content' },
-  { keys: [{ hotkey: chord([], 'Delete') }], does: 'At the end of an item, merges the next item in under the same rule.', setting: 'Keep the cursor in the content' },
-  { keys: [{ hotkey: chord(['Mod'], 'Backspace'), mac: true }], does: 'Deletes back to the content start and stops there.', setting: 'Keep the cursor in the content' },
-  { keys: [{ hotkey: chord([], 'ArrowLeft') }, { hotkey: chord(['Ctrl'], 'ArrowLeft'), mac: false }], does: 'At the content start, jumps to the end of the previous visible line.', setting: 'Keep the cursor in the content' },
-  { keys: [{ hotkey: chord(['Mod'], 'A') }], does: 'Selects the item, then the item with its children, then the whole list, then the note.', setting: 'Select all climbs' },
-  { keys: [{ hotkey: chord(['Shift'], 'ArrowUp') }, { hotkey: chord(['Shift'], 'ArrowDown') }], does: 'Select whole items with their children, one sibling at a time.', setting: 'Shift-Up/Down selects whole items' },
+  { keys: [{ hotkey: chord([], 'Tab'), name: 'Indent with everything under it' }], does: 'Indents the item with everything under it.', setting: 'Tab moves the whole item' },
+  { keys: [{ hotkey: chord(['Shift'], 'Tab'), name: 'Move out a level with everything under it' }], does: 'Outdents the item with everything under it.', setting: 'Tab moves the whole item' },
+  { keys: [{ hotkey: chord([], 'Enter'), name: 'New item, or a first child' }], does: 'Splits the item. At the end of an item with children the new item is the first child; an empty nested item is outdented instead of doubled.', setting: 'Enter knows about children' },
+  { keys: [{ hotkey: chord(['Mod', 'Shift'], 'Enter'), name: 'Insert an item above' }], does: 'Inserts an empty item above the current one.', setting: 'Enter knows about children' },
+  { keys: [{ hotkey: chord([], 'Backspace'), name: 'Join with the item above' }], does: 'At the content start, merges into the item above only when nothing is lost; otherwise the bullet stays.', setting: 'Keep the cursor in the content' },
+  { keys: [{ hotkey: chord([], 'Delete'), name: 'Join the next item in' }], does: 'At the end of an item, merges the next item in under the same rule.', setting: 'Keep the cursor in the content' },
+  { keys: [{ hotkey: chord(['Mod'], 'Backspace'), mac: true, name: 'Delete back to the text' }], does: 'Deletes back to the content start and stops there.', setting: 'Keep the cursor in the content' },
+  { keys: [{ hotkey: chord([], 'ArrowLeft'), name: 'Jump to the line above' }, { hotkey: chord(['Ctrl'], 'ArrowLeft'), mac: false, name: 'Jump to the line above' }], does: 'At the content start, jumps to the end of the previous visible line.', setting: 'Keep the cursor in the content' },
+  { keys: [{ hotkey: chord(['Mod'], 'A'), name: 'Select the item, then more' }], does: 'Selects the item, then the item with its children, then the whole list, then the note.', setting: 'Select all climbs' },
+  { keys: [{ hotkey: chord(['Shift'], 'ArrowUp'), name: 'Select the item above too' }, { hotkey: chord(['Shift'], 'ArrowDown'), name: 'Select the item below too' }], does: 'Select whole items with their children, one sibling at a time.', setting: 'Shift-Up/Down selects whole items' },
 ];
 
 export function editingKeyLabel(entry: EditingKey, mac: boolean): string {

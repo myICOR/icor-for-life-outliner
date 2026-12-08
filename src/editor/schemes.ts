@@ -3,7 +3,7 @@
  * "Recommended scheme tables" (2026-09-06) as shipped; the
  * Heptabase scheme borrows Tana's chord wherever Heptabase documents
  * none, and today the two differ at one action only (duplicate). They
- * stay two named tables so they can diverge as Tom refines them.
+ * stay two named tables so they can diverge as feedback refines them.
  *
  * A scheme is a CodeMirror keymap (schemeKeymap.ts), not a set of
  * Obsidian hotkeys: a keymap handler that returns false lets the key fall
@@ -29,10 +29,12 @@ export type SchemeId = 'tana' | 'heptabase' | 'none';
 
 export const SCHEME_IDS: readonly SchemeId[] = ['tana', 'heptabase', 'none'];
 
+/* The names the settings page's "Shortcut set" shows (INKLINER settings
+   review, U2): the member picks a set of keys, not a product. */
 export const SCHEME_NAMES: Record<SchemeId, string> = {
-  tana: 'Tana',
-  heptabase: 'Heptabase',
-  none: 'Obsidian hotkeys only',
+  tana: 'ICOR (like Tana)',
+  heptabase: 'Like Heptabase',
+  none: 'None',
 };
 
 /* The actions a scheme binds. Each is a command too, and every one goes

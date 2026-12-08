@@ -1,9 +1,10 @@
 {
   "name": "icor-for-life-outliner",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "private": true,
-  "description": "ICOR for Life - Outliner - lists that behave like an outline.",
+  "description": "Make lists behave like an outline. Indent, outdent and move a bullet with everything under it, with an Enter that knows about children. Part of the ICOR for Life suite. Works best with the free ICOR for Life folder from myicor.com.",
   "license": "PolyForm-Shield-1.0.0",
+  "author": "Paperless Movement S.L.",
   "type": "module",
   "scripts": {
     "build": "node esbuild.config.mjs production",
