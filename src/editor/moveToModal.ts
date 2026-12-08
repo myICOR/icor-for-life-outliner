@@ -6,6 +6,14 @@ import type { App, FuzzyMatch } from 'obsidian';
 import { INK_PLUGIN_ATTR, PLUGIN_ID } from '../constants';
 import type { MoveTarget } from '../moveTo';
 
+/* Obsidian's own suggester foot, the quiet key hints of the suite (ICOR kit
+   1.3.0, ICOR-33): at most three, the most used first, a word or two each. */
+export const MOVE_TO_INSTRUCTIONS = [
+  { command: '↑↓', purpose: 'to choose' },
+  { command: '↵', purpose: 'to move' },
+  { command: 'esc', purpose: 'to cancel' },
+];
+
 export class MoveToModal extends FuzzySuggestModal<MoveTarget> {
   constructor(
     app: App,
@@ -14,6 +22,9 @@ export class MoveToModal extends FuzzySuggestModal<MoveTarget> {
   ) {
     super(app);
     this.setPlaceholder('Move the item under...');
+    /* INKLINER (2 Dec 2026): keyboard first, and the keys are shown, in
+       Obsidian's own quiet instruction row under the list. */
+    this.setInstructions(MOVE_TO_INSTRUCTIONS);
     this.modalEl.addClass('icor-outliner-move-to');
     this.modalEl.setAttr(INK_PLUGIN_ATTR, PLUGIN_ID);
   }

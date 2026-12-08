@@ -1,186 +1,240 @@
-/* The settings page as data. The settings tab's `getSettingDefinitions()`
- * draws from this table, and the tests read it to prove every setting has
- * exactly one row. The "Keyboard shortcuts" group holds the scheme
- * dropdown and, under it, one read-only row per command showing what the
- * active scheme binds, regenerated when the scheme changes; "Editing
- * keys" lists the keys that are not commands. Both read-only blocks are
- * built from src/commandTable.ts and src/editor/schemes.ts, so the page
- * never drifts from what the plugin binds. */
-import { ALL_COMMANDS, EDITING_KEYS, commandName, describeHotkey, editingKeyLabel } from '../commandTable';
-import { SCHEME_ACTIONS, SCHEME_NAMES, schemeTable } from '../editor/schemes';
-import type { SchemeBinding, SchemeId } from '../editor/schemes';
+/* The settings page as data: every word a member reads (COPY), which
+ * setting sits where (SETTING_ROWS), and the key table (keyRows). The tab
+ * (SettingsTab.ts) draws from this on the ICOR kit's settings page, and the
+ * tests read it to prove every setting has exactly one row and every word
+ * keeps the INKLINER rules: a label of two to four words, a subline of one
+ * line (at most 70 characters), an "i" of at most 240, and no jargon
+ * outside Advanced or an "i".
+ *
+ * Page order (INKLINER settings review, Outliner): the header; the Fold
+ * indent banner while Obsidian's setting is off; Start here (the behaviour
+ * a member notices); Shortcuts (the set, a key that Obsidian already uses,
+ * a link to Obsidian's Hotkeys); the key table, folded after 8 rows; and
+ * Advanced, folded and last (folds saved in the file, debug logging). The
+ * key table is built from src/commandTable.ts and src/editor/schemes.ts,
+ * so the page never drifts from what the plugin binds. Text that is no
+ * setting ("where to change them", "not rebound here") is a group lede or
+ * an "i", never a row. */
+import { EDITING_KEYS } from '../commandTable';
+import type { Hotkey } from '../commandTable';
+import { SCHEME_ACTIONS, SCHEME_IDS, SCHEME_NAMES, schemeTable } from '../editor/schemes';
+import type { SchemeAction, SchemeId } from '../editor/schemes';
 import type { OutlinerSettings } from './model';
+import type { SearchRow } from '../icor-kit/settings';
 
-export type SettingGroup = 'Keyboard shortcuts' | 'Cursor' | 'Keys' | 'Mouse' | 'Folds' | 'Editing keys' | 'Advanced';
+export interface Copy {
+  name: string;
+  sub?: string;
+  info?: string;
+}
+
+export const PLUGIN_LINKS = [
+  { label: 'How it works', href: 'https://myicor.com/obsidian' },
+  { label: 'What\'s new', href: 'https://github.com/myICOR/icor-for-life-outliner/releases' },
+];
+
+/* Every word of the page. */
+export const COPY = {
+  head: { title: 'Outliner', lede: 'Lists that move like an outline.' },
+  banner: { text: 'Folding needs Obsidian\'s Fold indent setting.', action: 'Turn on' },
+  start: { name: 'Start here' },
+  betterTab: {
+    name: 'Tab moves the whole item',
+    sub: 'Tab and Shift-Tab take everything under the item along.',
+  },
+  betterEnter: {
+    name: 'Enter knows about children',
+    sub: 'Enter on an item with children starts its first child.',
+    info: 'An empty item inside another moves out one level instead of doubling. A shortcut in the key table inserts an empty item above.',
+  },
+  selectAll: {
+    name: 'Select all climbs',
+    sub: 'Select all picks the item, then its children, then the list.',
+    info: 'Each press selects a little more: the item, the item with everything under it, the whole list, then the note.',
+  },
+  selectItems: {
+    name: 'Shift-Up/Down selects whole items',
+    sub: 'Selects whole items with everything under them.',
+    info: 'Shift-Down adds the next item, Shift-Up the one before. Tab, move, delete, duplicate and done then work on all of them at once.',
+  },
+  dragDrop: {
+    name: 'Drag and drop',
+    sub: 'Drag a bullet to move the item and everything under it.',
+    info: 'Drop it before or after another item, or onto one to make it the first child. On a computer, with the mouse. Escape cancels.',
+  },
+  stickCursor: {
+    name: 'Keep the cursor in the content',
+    sub: 'Where the cursor may stand on a list line.',
+    info: 'This also sets what Backspace, Delete and the left arrow do at the start of an item: they stop at the text instead of eating the bullet.',
+  },
+  shortcuts: {
+    name: 'Shortcuts',
+    lede: 'Keys work inside a list; elsewhere each does what it always did.',
+    info: 'Change any key in Obsidian\'s Hotkeys: search for ICOR Outliner. A key set there wins over the set here, in every note.',
+  },
+  openHotkeys: 'Open Hotkeys',
+  scheme: {
+    name: 'Shortcut set',
+    sub: 'Which keys fold and move list items.',
+    info: 'ICOR and Heptabase differ only in the key that duplicates an item. With None, the commands have no keys until you give them some in Hotkeys.',
+  },
+  keys: {
+    name: 'Keys in a list',
+    info: 'Tab, Enter and the other editing keys are the same in every set. The switches in Start here turn them on or off; they aren\'t commands, so Hotkeys doesn\'t list them.',
+  },
+  noScheme: 'No shortcut set: the commands have no keys until you set them in Hotkeys.',
+  advanced: { sub: 'Folds saved in the file, and logs' },
+  folds: { name: 'Folds' },
+  foldMarkers: {
+    name: 'Remember folds in the file',
+    sub: 'Saves folds in the note, so other devices see them.',
+    info: 'Each fold adds a hidden %% fold %% comment at its line end, so folds survive a reinstall and any sync tool. Every fold then changes the file. Saved folds are read either way.',
+  },
+  logs: { name: 'Logs' },
+  debug: {
+    name: 'Debug logging',
+    sub: 'Writes what each key did to the developer console.',
+    info: 'Never the text of a note: only which key ran and why it did nothing.',
+  },
+} as const;
+
+export type Section = 'start' | 'shortcuts' | 'advanced';
 
 export interface ToggleRow {
   type: 'toggle';
-  group: SettingGroup;
+  section: Section;
   key: keyof OutlinerSettings;
-  name: string;
-  desc: string;
+  copy: Copy;
   /* Hidden on phones and tablets, where the feature does not exist. */
   desktopOnly?: boolean;
 }
 
-export interface DropdownRow {
-  type: 'dropdown';
-  group: SettingGroup;
+export interface SelectRow {
+  type: 'select';
+  section: Section;
   key: keyof OutlinerSettings;
-  name: string;
-  desc: string;
-  options: Record<string, string>;
+  copy: Copy;
+  options: Array<[string, string]>;
 }
 
-/* A row with a name and a description and no control: Obsidian's
-   SettingDefinitionEmpty. It changes nothing and is indexed for settings
-   search like any other row. */
-export interface InfoRow {
-  type: 'info';
-  group: SettingGroup;
-  name: string;
-  desc: string;
-}
+export type ControlRow = ToggleRow | SelectRow;
 
-export type ControlRow = ToggleRow | DropdownRow;
-export type SettingRow = ControlRow | InfoRow;
-
-export const SETTING_GROUPS: readonly SettingGroup[] = ['Keyboard shortcuts', 'Cursor', 'Keys', 'Mouse', 'Folds', 'Editing keys', 'Advanced'];
-
+/* Every setting, once, in page order. The keys are data.json's: a row that
+   moves only changes where it shows. */
 export const SETTING_ROWS: readonly ControlRow[] = [
+  { type: 'toggle', section: 'start', key: 'betterTab', copy: COPY.betterTab },
+  { type: 'toggle', section: 'start', key: 'betterEnter', copy: COPY.betterEnter },
+  { type: 'toggle', section: 'start', key: 'selectAll', copy: COPY.selectAll },
+  { type: 'toggle', section: 'start', key: 'selectItems', copy: COPY.selectItems },
+  { type: 'toggle', section: 'start', key: 'dragDrop', copy: COPY.dragDrop, desktopOnly: true },
   {
-    type: 'dropdown',
-    group: 'Keyboard shortcuts',
-    key: 'scheme',
-    name: 'Keyboard scheme',
-    desc: 'Which chords fold, move, delete, duplicate and mark an item inside a list: the Tana set, the Heptabase set, or none, leaving every command to the hotkeys you set yourself. The chords work inside a list only; outside a list the keys keep their usual meaning. Tab, Enter and the other editing keys are the same in every scheme.',
-    options: { ...SCHEME_NAMES },
-  },
-  {
-    type: 'dropdown',
-    group: 'Cursor',
+    type: 'select',
+    section: 'start',
     key: 'stickCursor',
-    name: 'Keep the cursor in the content',
-    desc: 'Where the cursor may go on a list line. Also governs Backspace, Delete and the arrow keys at the start of an item.',
-    options: {
-      never: 'Never',
-      'bullet-only': 'After the bullet',
-      'bullet-and-checkbox': 'After the bullet and the checkbox',
-    },
+    copy: COPY.stickCursor,
+    options: [['never', 'Anywhere'], ['bullet-only', 'After the bullet'], ['bullet-and-checkbox', 'After the checkbox']],
   },
-  {
-    type: 'toggle',
-    group: 'Keys',
-    key: 'betterTab',
-    name: 'Tab moves the whole item',
-    desc: 'Tab and Shift-Tab indent and outdent an item together with everything under it.',
-  },
-  {
-    type: 'toggle',
-    group: 'Keys',
-    key: 'betterEnter',
-    name: 'Enter knows about children',
-    desc: 'Enter at the end of an item with children starts a new first child; an empty nested item is outdented instead of doubled. Mod-Shift-Enter inserts an empty item above.',
-  },
-  {
-    type: 'toggle',
-    group: 'Keys',
-    key: 'selectAll',
-    name: 'Select all climbs',
-    desc: 'Select all picks the item, then the item with its children, then the whole list, then the note.',
-  },
-  {
-    type: 'toggle',
-    group: 'Keys',
-    key: 'selectItems',
-    name: 'Shift-Up/Down selects whole items',
-    desc: 'Shift-Down selects the item and the next one, whole, with their children; Shift-Up the item and the previous one. Tab, Shift-Tab, move, delete, duplicate, toggle done, expand and collapse then work on all of them at once.',
-  },
-  {
-    type: 'toggle',
-    group: 'Mouse',
-    key: 'dragDrop',
-    name: 'Drag and drop',
-    desc: 'Drag a bullet with everything under it to a new place in its list: before or after another item, or into an item as its first child. Desktop only, with the mouse. Escape cancels.',
-    desktopOnly: true,
-  },
-  {
-    type: 'toggle',
-    group: 'Folds',
-    key: 'foldMarkers',
-    name: 'Remember folds in the file',
-    desc: 'Folding an item writes a %% fold %% comment at the end of its line and unfolding removes it, so folds survive a reinstall, a new device and any sync tool. It is an Obsidian comment: hidden in reading view, shown faint at the line end in Live Preview and source mode. With this on, opening a note also writes markers for folds Obsidian already remembers, and so does the next edit in a list, so the file catches up. Off by default because every fold then changes the file, which shows up as an edit in a vault under version control. Markers already in a file are honoured on open either way. Folding itself needs "Fold indent" on under Settings, Editor.',
-  },
-  {
-    type: 'toggle',
-    group: 'Advanced',
-    key: 'debug',
-    name: 'Debug logging',
-    desc: 'Writes what each key did, and why it did nothing, to the developer console.',
-  },
+  { type: 'select', section: 'shortcuts', key: 'scheme', copy: COPY.scheme, options: SCHEME_IDS.map((id) => [id, SCHEME_NAMES[id]]) },
+  { type: 'toggle', section: 'advanced', key: 'foldMarkers', copy: COPY.foldMarkers },
+  { type: 'toggle', section: 'advanced', key: 'debug', copy: COPY.debug },
 ];
-
-const OVERRIDE = 'Any of these can be overridden per command under Settings, Hotkeys; search for ICOR Outliner. A hotkey set there runs first, in every note, list or not.';
-const SCHEME_INTRO = `The active scheme binds the chords below inside a list only; outside a list each key keeps its usual meaning. ${OVERRIDE}`;
-const NO_SCHEME_INTRO = `No scheme is active, so the commands have no keys until you bind them. ${OVERRIDE}`;
-const NOT_BOUND = 'Not bound by a scheme.';
-const NEEDS_FOLD_INDENT = 'Needs "Fold indent" on under Settings, Editor.';
-const FOLD_ACTIONS = new Set(['fold', 'unfold', 'collapse-all', 'expand-all']);
-const NOT_COMMANDS = 'These are the outliner\'s editing behaviour inside a list, the same in every scheme, switched by the toggles above rather than rebound. They are not commands, so they have no entry under Settings, Hotkeys.';
-
-/* The commands no scheme binds, because a key of the shared editing
-   layer already does the job. */
-const KEY_COMMANDS: Record<string, string> = {
-  indent: 'Tab, a key in every scheme (see Editing keys).',
-  outdent: 'Shift-Tab, a key in every scheme (see Editing keys).',
-  'insert-above': 'Mod-Shift-Enter, a key in every scheme (see Editing keys).',
-};
-
-function bindingText(binding: SchemeBinding, mac: boolean): string {
-  const chord = describeHotkey(mac ? binding.mac : binding.other, mac);
-  if (!binding.takenBy || !binding.alt) return chord;
-  const alt = describeHotkey(mac ? binding.alt.mac : binding.alt.other, mac);
-  return `${chord}, once you remove Obsidian's own "${binding.takenBy.name}" hotkey from that chord under Settings, Hotkeys; it runs first while it stands. ${alt} does the same and is free.`;
-}
-
-/* The read-only rows, built for the platform the page is shown on and
-   the scheme in force. */
-export function infoRows(group: SettingGroup, mac: boolean, scheme: SchemeId): InfoRow[] {
-  if (group === 'Keyboard shortcuts') {
-    const table = schemeTable(scheme);
-    const rows: InfoRow[] = [{ type: 'info', group, name: 'Where to change them', desc: table ? SCHEME_INTRO : NO_SCHEME_INTRO }];
-    for (const action of SCHEME_ACTIONS) {
-      const parts = [table ? bindingText(table[action], mac) : NOT_BOUND];
-      if (FOLD_ACTIONS.has(action)) parts.push(NEEDS_FOLD_INDENT);
-      rows.push({ type: 'info', group, name: commandName(action), desc: parts.join(' ') });
-    }
-    for (const c of ALL_COMMANDS) {
-      const key = KEY_COMMANDS[c.id];
-      if (key) rows.push({ type: 'info', group, name: c.name, desc: key });
-    }
-    return rows;
-  }
-  if (group === 'Editing keys') {
-    return [
-      { type: 'info', group, name: 'Not rebound here', desc: NOT_COMMANDS },
-      /* A key that does not exist on this platform (Mod-Backspace is
-         macOS only) has no row. */
-      ...EDITING_KEYS.map((k): InfoRow => ({ type: 'info', group, name: editingKeyLabel(k, mac), desc: `${k.does} Switched by "${k.setting}".` })).filter((r) => r.name.length > 0),
-    ];
-  }
-  return [];
-}
 
 export function settingKeys(): (keyof OutlinerSettings)[] {
   return SETTING_ROWS.map((r) => r.key);
 }
 
-export function rowsIn(group: SettingGroup, desktop = true, mac = false, scheme: SchemeId = 'tana'): SettingRow[] {
-  const controls = SETTING_ROWS.filter((r) => r.group === group && (desktop || !(r.type === 'toggle' && r.desktopOnly)));
-  return [...controls, ...infoRows(group, mac, scheme)];
+/* The rows of one section on this platform. */
+export function rowsIn(section: Section, desktop = true): ControlRow[] {
+  return SETTING_ROWS.filter((r) => r.section === section && (desktop || !(r.type === 'toggle' && r.desktopOnly)));
 }
 
-/* Groups with at least one row on this platform. */
-export function groupsShown(desktop = true): SettingGroup[] {
-  return SETTING_GROUPS.filter((g) => rowsIn(g, desktop).length > 0);
+/* What each scheme action does, in the few words of the key table. */
+export const ACTION_NAMES: Record<SchemeAction, string> = {
+  fold: 'Fold the item',
+  unfold: 'Unfold the item',
+  'collapse-all': 'Fold everything under it',
+  'expand-all': 'Unfold everything under it',
+  'move-up': 'Move up',
+  'move-down': 'Move down',
+  'delete-with-subtree': 'Delete with everything under it',
+  duplicate: 'Duplicate with everything under it',
+  'toggle-done': 'Toggle done',
+  'move-to': 'Move to another place',
+};
+
+/* A hotkey in the kit's chord notation, "Mod+Shift+Up" (Obsidian's way of
+   writing it), which the kit shows as one key cap: ⌘⇧↑ on a Mac, Ctrl+Shift+Up
+   elsewhere. */
+const KIT_KEYS: Record<string, string> = { ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', ' ': 'Space' };
+export function kitChord(hotkey: Hotkey): string {
+  return [...hotkey.modifiers, KIT_KEYS[hotkey.key] ?? hotkey.key].join('+');
+}
+
+export interface KeyRow {
+  name: string;
+  keys: string;
+}
+
+/* The key table for a scheme on this platform: the scheme's keys first,
+   then the editing keys every scheme shares. A key that does not exist on
+   this platform (Mod-Backspace is macOS only) has no row. */
+export function keyRows(scheme: SchemeId, mac: boolean): KeyRow[] {
+  const rows: KeyRow[] = [];
+  const table = schemeTable(scheme);
+  if (table) for (const action of SCHEME_ACTIONS) rows.push({ name: ACTION_NAMES[action], keys: kitChord(mac ? table[action].mac : table[action].other) });
+  for (const k of EDITING_KEYS) {
+    for (const key of k.keys) if (key.mac === undefined || key.mac === mac) rows.push({ name: key.name, keys: kitChord(key.hotkey) });
+  }
+  return rows;
+}
+
+export interface TakenKey {
+  action: SchemeAction;
+  /* the set's key, which Obsidian's own command runs first while it stands */
+  keys: string;
+  /* the second key the set binds as well, free now */
+  alt: string;
+  /* Obsidian's command on that key, by the name its Hotkeys page shows */
+  takenBy: string;
+}
+
+/* The keys of a scheme that one of Obsidian's own default hotkeys takes
+   first (INKLINER settings review, U5): the row says so, names the free
+   second key, and opens Hotkeys filtered to Obsidian's command. */
+export function takenKeys(scheme: SchemeId, mac: boolean): TakenKey[] {
+  const table = schemeTable(scheme);
+  if (!table) return [];
+  const out: TakenKey[] = [];
+  for (const action of SCHEME_ACTIONS) {
+    const b = table[action];
+    if (!b.takenBy || !b.alt) continue;
+    out.push({ action, keys: kitChord(mac ? b.mac : b.other), alt: kitChord(mac ? b.alt.mac : b.alt.other), takenBy: b.takenBy.name });
+  }
+  return out;
+}
+
+/* The words of a taken key's row: its label, its subline with the two keys
+   as the kit draws them, and its "i". `caps` turns a chord into its key cap. */
+export function takenCopy(t: TakenKey, caps: (chord: string) => string): Copy {
+  return {
+    name: `${ACTION_NAMES[t.action].split(' with ')[0]} key`,
+    sub: `${caps(t.alt)} works now; ${caps(t.keys)} once Obsidian lets go of it.`,
+    info: `Obsidian's own "${t.takenBy}" uses ${caps(t.keys)} and runs first. Remove that key in Hotkeys and ${caps(t.keys)} works here too.`,
+  };
+}
+
+/* Every setting the page shows, as Obsidian 1.13+'s settings search lists it
+   (ICOR kit 1.1.4, searchableSettings): the same names and sublines, in the
+   page's order, the toggles and selects with Obsidian's control on the same
+   key, and the taken-key rows of the set by name (their button opens Hotkeys
+   on the page). Drag and drop is not listed on a phone, as on the page.
+   `caps` turns a chord into its key cap. */
+export function searchRows(scheme: SchemeId, mac: boolean, desktop: boolean, caps: (chord: string) => string): SearchRow[] {
+  const rows: SearchRow[] = [];
+  for (const r of SETTING_ROWS) {
+    const control = r.type === 'toggle' ? { type: 'toggle', key: r.key } : { type: 'dropdown', key: r.key, options: Object.fromEntries(r.options) };
+    rows.push({ name: r.copy.name, sub: r.copy.sub, control, ...(desktop || !(r.type === 'toggle' && r.desktopOnly) ? {} : { visible: false }) });
+    if (r.key === 'scheme') for (const t of takenKeys(scheme, mac)) { const c = takenCopy(t, caps); rows.push({ name: c.name, sub: c.sub }); }
+  }
+  return rows;
 }

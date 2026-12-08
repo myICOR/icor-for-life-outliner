@@ -1,0 +1,71 @@
+/* ICOR for Life - Outliner
+ *
+ * The Outliner's own rules, after INKLINE's plugin kit and the ICOR kit's
+ * settings page in the built styles.css (esbuild.config.mjs). Three things
+ * in the editor and nothing else: the drop line of a drag, the rows of the
+ * move-to picker, and a folded item's bullet; and one on the settings page. Other bullets, indent guides
+ * and fold chevrons stay the theme's. Every rule sits on the icor-outliner-
+ * prefix and every value comes from Obsidian's own variables. Nothing here
+ * carries the accent (INKLINER: no marker colour anywhere in Outliner). */
+
+/* The drop line: a calm 70% grey line, visible on ink and paper alike. */
+.icor-outliner-drop-line {
+  position: absolute;
+  top: var(--icor-outliner-drop-top);
+  left: var(--icor-outliner-drop-left);
+  width: var(--icor-outliner-drop-width);
+  height: var(--size-2-1);
+  border-radius: var(--radius-s);
+  background-color: var(--text-muted);
+  pointer-events: none;
+  z-index: var(--layer-dragged-item);
+}
+
+.icor-outliner-drag-source {
+  opacity: 0.45;
+}
+
+.icor-outliner-dragging,
+.icor-outliner-dragging .cm-content {
+  cursor: grabbing;
+}
+
+.icor-outliner-move-target {
+  padding-inline-start: calc(var(--size-4-3) + var(--icor-outliner-depth, 0) * var(--size-4-4));
+}
+
+.icor-outliner-move-target-heading {
+  font-weight: var(--font-semibold);
+}
+
+/* A folded item: a 6 px ring in 70% grey, no fill, no halo (INKLINER:
+   folded items never carry the marker). Obsidian fills a folded bullet
+   with --list-marker-color-collapsed, the accent; the class sits on the
+   body while the plugin runs (src/editor/calmFolds.ts). Editing view
+   carries .is-collapsed on the fold indicator before the list formatting,
+   reading view on the li, so both are matched. A numbered item's folded
+   number turns 70% grey the same way. Hover keeps Obsidian's grey halo. */
+.icor-outliner-calm-folds .is-collapsed ~ .cm-formatting-list,
+.icor-outliner-calm-folds li.is-collapsed {
+  --list-marker-color-collapsed: var(--text-muted);
+}
+
+.icor-outliner-calm-folds .is-collapsed ~ .cm-formatting-list .list-bullet,
+.icor-outliner-calm-folds li.is-collapsed .list-bullet {
+  --list-marker-color-collapsed: transparent;
+}
+
+.icor-outliner-calm-folds .is-collapsed ~ .cm-formatting-list .list-bullet::after,
+.icor-outliner-calm-folds li.is-collapsed .list-bullet::after {
+  box-sizing: border-box;
+  width: var(--size-2-3);
+  height: var(--size-2-3);
+  border: var(--border-width) solid var(--text-muted);
+  box-shadow: none;
+}
+
+/* The settings page: "Open Hotkeys" sits at the far end of the Shortcuts
+   heading, out of the way of its "i". */
+.icor-outliner-head-action {
+  margin-left: auto;
+}

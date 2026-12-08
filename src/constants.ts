@@ -4,5 +4,5 @@ export const PLUGIN_NAME = 'ICOR Outliner';
 export const CLASS_PREFIX = 'icor-outliner-';
 /* The INKLINE handshake: a surface marked with this attribute is owned by
    the plugin and the theme's control skins stand down inside it. Set on
-   the move-to picker only; the settings page is Obsidian's own. */
+   the move-to picker, and on the settings page by the ICOR kit. */
 export const INK_PLUGIN_ATTR = 'data-ink-plugin';
