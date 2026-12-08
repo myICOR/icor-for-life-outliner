@@ -1,7 +1,7 @@
 {
   "id": "icor-for-life-outliner",
   "name": "ICOR Outliner",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "minAppVersion": "1.13.0",
   "description": "Make lists behave like an outline. Indent, outdent and move a bullet with everything under it, with an Enter that knows about children. Part of the ICOR for Life suite. Works best with the free ICOR for Life folder from myicor.com.",
   "author": "Paperless Movement S.L.",
