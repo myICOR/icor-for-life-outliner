@@ -65,7 +65,7 @@ export const COPY = {
   stickCursor: {
     name: 'Keep the cursor in the content',
     sub: 'Where the cursor may stand on a list line.',
-    info: 'This also sets what Backspace, Delete and the left arrow do at the start of an item: they stop at the text instead of eating the bullet.',
+    info: 'This also sets what Backspace, Delete and the left arrow do at the start of an item: the cursor stops at the text, and Backspace there takes the bullet away and keeps the text.',
   },
   shortcuts: {
     name: 'Shortcuts',
