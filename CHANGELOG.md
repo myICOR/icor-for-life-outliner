@@ -2,6 +2,10 @@
 
 All notable changes to ICOR Outliner. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.0.2] - 2026-12-11
+
+- **Backspace takes a bullet away.** At the start of a bullet, Backspace now removes the bullet and keeps your text, as in every outliner; press it again and the line joins the one above. An empty bullet loses its marker and leaves an empty line. On a task the checkbox goes first, then the bullet. Before, Backspace there did nothing, so a bullet could never become plain text again.
+
 ## [2.0.1] - 2026-12-08
 
 - ICOR kit 1.15.0: clean for the directory's source and CSS scan (Obsidian's createEl, no unnecessary type assertions, no text-decoration-color, clip-path, column-gap or :has in the settings look); nothing behaves differently

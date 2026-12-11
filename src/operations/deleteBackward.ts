@@ -1,16 +1,15 @@
 /* Backspace at the start of the content. On a notes line it joins the line
- * above inside the same item. On the bullet line it merges into the item
- * above when that is safe (see merge.ts) and otherwise swallows the key:
- * Backspace never eats a bullet. Anywhere else in the line the editor's own
- * Backspace runs.
- *
- * One deliberate opening: the first item of a list, empty and childless,
- * lets Backspace through, because deleting into that bullet is the only way
- * to get rid of it. */
+ * above inside the same item. On the bullet line it takes the marker away
+ * and keeps the text, as every outliner does: a task's checkbox goes first
+ * (the line stays a bullet), then the bullet itself. The line keeps its
+ * indentation, so a nested line becomes a notes line of the item above and
+ * a top-level line becomes plain text; a second Backspace then joins it to
+ * the line above (the notes rule here, the editor's own outside a list).
+ * An empty bullet loses its marker and leaves an empty line. Anywhere else
+ * in the line the editor's own Backspace runs. */
 import { leadingWhitespace } from '../model';
-import type { ListTree } from '../model';
-import { canMerge, mergeInto } from './merge';
-import { CONSUMED, PASS, UPDATED } from './result';
+import type { ListItem, ListTree } from '../model';
+import { PASS, UPDATED } from './result';
 import type { OpContext, OpResult } from './result';
 
 export function deleteTillPreviousEnd(tree: ListTree, ctx: OpContext): OpResult {
@@ -28,10 +27,27 @@ export function deleteTillPreviousEnd(tree: ListTree, ctx: OpContext): OpResult 
     return UPDATED;
   }
 
-  const earlier = tree.previousInOrder(item);
-  if (!earlier) return item.isEmpty() && !item.hasChildren() ? PASS : CONSUMED;
-  if (tree.isHidden(earlier) || !canMerge(earlier, item)) return CONSUMED;
-  const at = mergeInto(tree, earlier, item);
-  tree.setCursor(at.item, at.lineIndex, at.ch);
+  return removeMarker(tree, item, ch);
+}
+
+/* The caret sits right after the item's marker: after the checkbox, drop
+ * the checkbox; after the bullet, drop the bullet (and a checkbox it still
+ * has, which means nothing without one). The printer writes the item as its
+ * prefix plus its text, so an item with no bullet prints as plain text. */
+function removeMarker(tree: ListTree, item: ListItem, ch: number): OpResult {
+  const afterBullet = item.indent.length + item.bullet.length + item.bulletGap.length;
+  if (item.checkbox && ch > afterBullet) {
+    item.checkbox = null;
+    item.checkboxGap = '';
+    tree.setCursor(item, 0, afterBullet);
+    return UPDATED;
+  }
+  if (item.isEmpty()) item.indent = '';
+  item.folded = false;
+  item.bullet = '';
+  item.bulletGap = '';
+  item.checkbox = null;
+  item.checkboxGap = '';
+  tree.setCursor(item, 0, item.indent.length);
   return UPDATED;
 }
