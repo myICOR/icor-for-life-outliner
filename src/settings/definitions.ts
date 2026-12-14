@@ -40,11 +40,11 @@ export const COPY = {
   start: { name: 'Start here' },
   betterTab: {
     name: 'Tab moves the whole item',
-    sub: 'Tab and Shift-Tab take everything under the item along.',
+    sub: 'Tab moves nested lines too. Turn off for the normal Tab key.',
   },
   betterEnter: {
     name: 'Enter knows about children',
-    sub: 'Enter on an item with children starts its first child.',
+    sub: 'Enter starts a child. Turn off for the normal Enter key.',
     info: 'An empty item inside another moves out one level instead of doubling. A shortcut in the key table inserts an empty item above.',
   },
   selectAll: {
